@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cashew">
+<title>🥜 Cashew Tracker</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { background: #111827; color: #fff; font-family: -apple-system, 'Inter', sans-serif; max-width: 420px; margin: 0 auto; min-height: 100vh; }
+  input { background: #111827; border: 1.5px solid #374151; border-radius: 10px; color: #fff; font-size: 18px; padding: 12px 14px; width: 100%; outline: none; font-family: inherit; -webkit-appearance: none; }
+  input:focus { border-color: #F59E0B; }
+  input::placeholder { color: #4B5563; }
+  button { cursor: pointer; font-family: inherit; }
+  .card { background: #1F2937; border-radius: 14px; border: 1px solid #374151; }
+  .muted { color: #9CA3AF; }
+  .amber { color: #F59E0B; }
+  .green { color: #34D399; }
+  .red { color: #F87171; }
+  .blue { color: #60A5FA; }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #374151; }
+  .row:last-child { border-bottom: none; }
+  .label { font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #9CA3AF; display: block; margin-bottom: 4px; }
+  .hint { color: #4B5563; font-size: 10px; margin-top: 3px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .hidden { display: none !important; }
+
+  /* Header */
+  #header { background: #1F2937; padding: 18px 20px 0; border-bottom: 1px solid #374151; position: sticky; top: 0; z-index: 10; }
+  #header-title { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+  #header-title span { font-weight: 800; font-size: 18px; }
+  #tabs { display: flex; }
+  .tab { flex: 1; padding: 10px 0; border: none; font-size: 13px; font-weight: 700; background: transparent; border-bottom: 2.5px solid transparent; transition: all 0.2s; color: #9CA3AF; }
+  .tab.active { color: #F59E0B; border-bottom-color: #F59E0B; }
+
+  /* Views */
+  #view-add, #view-history, #view-friend { padding: 20px; }
+  #view-friend { padding: 0; }
+
+  /* Save button */
+  #btn-save { width: 100%; padding: 15px; border-radius: 12px; border: none; font-weight: 800; font-size: 16px; background: #374151; color: #9CA3AF; transition: all 0.2s; margin-top: 4px; }
+  #btn-save.ready { background: #F59E0B; color: #111; }
+
+  /* Preview */
+  #preview-box { padding: 16px 18px; margin-bottom: 16px; }
+  #preview-label { font-weight: 700; font-size: 12px; letter-spacing: 1px; color: #F59E0B; margin-bottom: 12px; }
+  #preview-net { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; margin-top: 4px; }
+  #preview-net-label { color: #34D399; font-weight: 800; font-size: 14px; }
+  #preview-net-val { color: #34D399; font-weight: 800; font-size: 22px; }
+
+  /* Summary bar */
+  #summary-bar { display: flex; justify-content: space-between; padding: 14px 18px; margin-bottom: 16px; }
+
+  /* Round card */
+  .round-card { padding: 14px 16px; margin-bottom: 12px; }
+  .round-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .round-num { font-weight: 800; font-size: 13px; color: #F59E0B; }
+  .round-meta { font-size: 11px; color: #9CA3AF; }
+  .round-meta2 { font-size: 10px; color: #4B5563; }
+  .round-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin-bottom: 8px; }
+  .round-row { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid #374151; }
+  .round-net { display: flex; justify-content: space-between; align-items: center; padding-top: 6px; margin-bottom: 10px; }
+  .btn-delete { background: none; border: none; color: #6B7280; font-size: 16px; padding: 2px 6px; }
+  .btn-friend { width: 100%; padding: 9px; border-radius: 10px; border: 1px solid #60A5FA; background: transparent; color: #60A5FA; font-weight: 700; font-size: 13px; }
+
+  /* Empty state */
+  #empty { text-align: center; color: #9CA3AF; padding: 60px 0; font-size: 14px; line-height: 1.8; }
+
+  /* Friend view */
+  #friend-header { background: #1E293B; padding: 18px 20px; border-bottom: 1px solid #334155; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; }
+  #btn-back { background: none; border: none; color: #9CA3AF; font-size: 20px; padding: 0; }
+  #friend-header span { font-weight: 800; font-size: 16px; }
+  #friend-body { padding: 24px; }
+  #friend-net-box { background: #1E293B; border-radius: 14px; padding: 18px; margin-top: 20px; border: 1.5px solid #34D399; }
+  #friend-footer { text-align: center; color: #374151; font-size: 11px; margin-top: 30px; }
+</style>
+</head>
+<body>
+
+<!-- MAIN APP -->
+<div id="app">
+  <div id="header">
+    <div id="header-title"><span>🥜</span><span>Cashew Tracker</span></div>
+    <div id="tabs">
+      <button class="tab active" onclick="switchView('add')" id="tab-add">+ New Round</button>
+      <button class="tab" onclick="switchView('history')" id="tab-history">History (0)</button>
+    </div>
+  </div>
+
+  <!-- ADD VIEW -->
+  <div id="view-add">
+    <div style="margin-bottom:12px">
+      <label class="label">KG — น้ำหนักรวม</label>
+      <input type="number" id="f-kg" placeholder="เช่น 6.5" oninput="calcPreview()" inputmode="decimal">
+    </div>
+    <div class="grid2" style="margin-bottom:12px">
+      <div>
+        <label class="label">REV — ยอดขายรวม</label>
+        <input type="number" id="f-rev" placeholder="เช่น 4650" oninput="calcPreview()" inputmode="decimal">
+        <div class="hint" id="hint-rev"></div>
+      </div>
+      <div>
+        <label class="label">RC — ต้นทุนจริงรวม</label>
+        <input type="number" id="f-rc" placeholder="เช่น 2437" oninput="calcPreview()" inputmode="decimal">
+        <div class="hint" id="hint-rc"></div>
+      </div>
+    </div>
+    <div style="margin-bottom:16px">
+      <label class="label">DC / KG — ต้นทุนที่บอกเพื่อน (ต่อโล)</label>
+      <input type="number" id="f-dc" placeholder="550" value="550" oninput="calcPreview()" inputmode="decimal">
+    </div>
+
+    <!-- Preview -->
+    <div class="card hidden" id="preview-box">
+      <div id="preview-label">PREVIEW</div>
+      <div class="row"><span class="muted" style="font-size:13px">Rev</span><span id="p-rev" style="font-weight:600"></span></div>
+      <div class="row"><span class="muted" style="font-size:13px">RC (จริง)</span><span id="p-rc" style="font-weight:600"></span></div>
+      <div class="row"><span class="muted" style="font-size:13px">DC (เพื่อน)</span><span id="p-dc" style="font-weight:600"></span></div>
+      <div class="row"><span class="muted" style="font-size:13px">GP</span><span id="p-gp" style="font-weight:600"></span></div>
+      <div class="row"><span class="muted" style="font-size:13px">BP</span><span id="p-bp" class="muted" style="font-weight:600"></span></div>
+      <div class="row"><span class="muted" style="font-size:13px">Buddy 50%</span><span id="p-buddy" class="red" style="font-weight:600"></span></div>
+      <div id="preview-net">
+        <span id="preview-net-label">NET (You)</span>
+        <span id="preview-net-val" id="p-net"></span>
+      </div>
+    </div>
+
+    <button id="btn-save" onclick="saveRound()">Save Round</button>
+  </div>
+
+  <!-- HISTORY VIEW -->
+  <div id="view-history" class="hidden">
+    <div class="card hidden" id="summary-bar">
+      <div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:#9CA3AF">TOTAL REV</div>
+        <div style="font-weight:700;font-size:16px" id="total-rev">฿0</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:#9CA3AF">TOTAL NET</div>
+        <div class="green" style="font-weight:800;font-size:20px" id="total-net">฿0</div>
+      </div>
+    </div>
+    <div id="empty" class="hidden">No rounds yet.<br>Add your first round!</div>
+    <div id="rounds-list"></div>
+  </div>
+</div>
+
+<!-- FRIEND VIEW (separate screen) -->
+<div id="view-friend" class="hidden">
+  <div id="friend-header">
+    <button id="btn-back" onclick="closeFriend()">←</button>
+    <span>🥜 สรุปยอดขาย</span>
+  </div>
+  <div id="friend-body">
+    <div class="muted" style="font-size:12px;margin-bottom:4px" id="f-date"></div>
+    <div class="amber" style="font-weight:800;font-size:13px;margin-bottom:20px;letter-spacing:1px">รายละเอียดรอบนี้</div>
+    <div class="row" style="border-bottom:1px solid #334155"><span style="color:#94A3B8;font-size:14px">น้ำหนักรวม</span><span style="font-weight:700;font-size:15px" id="f-kg-v"></span></div>
+    <div class="row" style="border-bottom:1px solid #334155"><span style="color:#94A3B8;font-size:14px">ต้นทุน</span><span style="font-weight:700;font-size:15px" id="f-dc-v"></span></div>
+    <div class="row" style="border-bottom:1px solid #334155"><span style="color:#94A3B8;font-size:14px">ยอดขายทั้งหมด</span><span style="font-weight:700;font-size:15px" id="f-rev-v"></span></div>
+    <div class="row" style="border-bottom:1px solid #334155"><span style="color:#94A3B8;font-size:14px">กำไร</span><span class="blue" style="font-weight:700;font-size:15px" id="f-bp-v"></span></div>
+    <div id="friend-net-box">
+      <div style="color:#94A3B8;font-size:12px;font-weight:700;margin-bottom:4px">กำไรของแต่ละคน</div>
+      <div class="green" style="font-weight:800;font-size:28px" id="f-share-v"></div>
+      <div style="color:#4B5563;font-size:11px;margin-top:4px" id="f-share-sub"></div>
+    </div>
+    <div id="friend-footer">🥜 Cashew Tracker</div>
+  </div>
+</div>
+
+<script>
+const KEY = 'cashew_v2';
+let rounds = JSON.parse(localStorage.getItem(KEY) || '[]');
+let currentView = 'add';
+
+function fmt(n) {
+  return Number(n).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
+
+function calc(kg, rev, rc, dc) {
+  const dcTotal = kg * dc;
+  const gp = rev - rc;
+  const bp = rev - dcTotal;
+  const buddyShare = bp * 0.5;
+  const net = gp - buddyShare;
+  const salePerKg = kg > 0 ? rev / kg : 0;
+  const rcPerKg = kg > 0 ? rc / kg : 0;
+  return { dcTotal, gp, bp, buddyShare, net, salePerKg, rcPerKg };
+}
+
+function switchView(v) {
+  currentView = v;
+  document.getElementById('view-add').classList.toggle('hidden', v !== 'add');
+  document.getElementById('view-history').classList.toggle('hidden', v !== 'history');
+  document.getElementById('tab-add').classList.toggle('active', v === 'add');
+  document.getElementById('tab-history').classList.toggle('active', v === 'history');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('view-friend').classList.add('hidden');
+  if (v === 'history') renderHistory();
+}
+
+function calcPreview() {
+  const kg = parseFloat(document.getElementById('f-kg').value) || 0;
+  const rev = parseFloat(document.getElementById('f-rev').value) || 0;
+  const rc = parseFloat(document.getElementById('f-rc').value) || 0;
+  const dc = parseFloat(document.getElementById('f-dc').value) || 550;
+
+  // hints
+  document.getElementById('hint-rev').textContent = kg && rev ? `= ฿${fmt(rev/kg)}/KG` : '';
+  document.getElementById('hint-rc').textContent = kg && rc ? `= ฿${fmt(rc/kg)}/KG` : '';
+
+  const ready = kg && rev && rc;
+  const btn = document.getElementById('btn-save');
+  btn.classList.toggle('ready', !!ready);
+
+  if (ready) {
+    const c = calc(kg, rev, rc, dc);
+    document.getElementById('preview-box').classList.remove('hidden');
+    document.getElementById('p-rev').textContent = '฿' + fmt(rev);
+    document.getElementById('p-rc').textContent = '฿' + fmt(rc);
+    document.getElementById('p-dc').textContent = '฿' + fmt(c.dcTotal);
+    document.getElementById('p-gp').textContent = '฿' + fmt(c.gp);
+    document.getElementById('p-bp').textContent = '฿' + fmt(c.bp);
+    document.getElementById('p-buddy').textContent = '฿' + fmt(c.buddyShare);
+    document.getElementById('preview-net-val').textContent = '฿' + fmt(c.net);
+  } else {
+    document.getElementById('preview-box').classList.add('hidden');
+  }
+}
+
+function saveRound() {
+  const kg = parseFloat(document.getElementById('f-kg').value);
+  const rev = parseFloat(document.getElementById('f-rev').value);
+  const rc = parseFloat(document.getElementById('f-rc').value);
+  const dc = parseFloat(document.getElementById('f-dc').value) || 550;
+  if (!kg || !rev || !rc) return;
+
+  const c = calc(kg, rev, rc, dc);
+  const round = {
+    id: Date.now(),
+    date: new Date().toLocaleDateString('th-TH'),
+    kg, rev, rc, dc,
+    ...c
+  };
+  rounds.unshift(round);
+  localStorage.setItem(KEY, JSON.stringify(rounds));
+
+  // reset form
+  ['f-kg','f-rev','f-rc'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-dc').value = '550';
+  document.getElementById('hint-rev').textContent = '';
+  document.getElementById('hint-rc').textContent = '';
+  document.getElementById('preview-box').classList.add('hidden');
+  document.getElementById('btn-save').classList.remove('ready');
+
+  switchView('history');
+}
+
+function deleteRound(id) {
+  rounds = rounds.filter(r => r.id !== id);
+  localStorage.setItem(KEY, JSON.stringify(rounds));
+  renderHistory();
+}
+
+function openFriend(id) {
+  const r = rounds.find(x => x.id === id);
+  if (!r) return;
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('view-friend').classList.remove('hidden');
+  document.getElementById('f-date').textContent = r.date + ' · ' + r.kg + ' KG';
+  document.getElementById('f-kg-v').textContent = r.kg + ' KG';
+  document.getElementById('f-dc-v').textContent = '฿' + fmt(r.dcTotal);
+  document.getElementById('f-rev-v').textContent = '฿' + fmt(r.rev);
+  document.getElementById('f-bp-v').textContent = '฿' + fmt(r.bp);
+  document.getElementById('f-share-v').textContent = '฿' + fmt(r.buddyShare);
+  document.getElementById('f-share-sub').textContent = 'คนละ 50% จากกำไรรวม ฿' + fmt(r.bp);
+}
+
+function closeFriend() {
+  document.getElementById('view-friend').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+}
+
+function renderHistory() {
+  const list = document.getElementById('rounds-list');
+  const totalRev = rounds.reduce((s,r) => s+r.rev, 0);
+  const totalNet = rounds.reduce((s,r) => s+r.net, 0);
+
+  document.getElementById('tab-history').textContent = `History (${rounds.length})`;
+  document.getElementById('total-rev').textContent = '฿' + fmt(totalRev);
+  document.getElementById('total-net').textContent = '฿' + fmt(totalNet);
+
+  const bar = document.getElementById('summary-bar');
+  const empty = document.getElementById('empty');
+  bar.classList.toggle('hidden', rounds.length === 0);
+  empty.classList.toggle('hidden', rounds.length > 0);
+
+  list.innerHTML = rounds.map((r, i) => `
+    <div class="card round-card">
+      <div class="round-header">
+        <div>
+          <div class="round-num">Round #${rounds.length - i}</div>
+          <div class="round-meta">${r.date} · ${r.kg} KG</div>
+          <div class="round-meta2">฿${fmt(r.salePerKg)}/KG · RC ฿${fmt(r.rcPerKg)}/KG</div>
+        </div>
+        <button class="btn-delete" onclick="deleteRound(${r.id})">✕</button>
+      </div>
+      <div class="round-grid">
+        <div class="round-row"><span style="font-size:12px;color:#9CA3AF">Rev</span><span style="font-size:12px;font-weight:600">฿${fmt(r.rev)}</span></div>
+        <div class="round-row"><span style="font-size:12px;color:#9CA3AF">RC</span><span style="font-size:12px;font-weight:600">฿${fmt(r.rc)}</span></div>
+        <div class="round-row"><span style="font-size:12px;color:#9CA3AF">DC</span><span style="font-size:12px;font-weight:600">฿${fmt(r.dcTotal)}</span></div>
+        <div class="round-row"><span style="font-size:12px;color:#9CA3AF">GP</span><span style="font-size:12px;font-weight:600">฿${fmt(r.gp)}</span></div>
+        <div class="round-row"><span style="font-size:12px;color:#9CA3AF">BP</span><span style="font-size:12px;font-weight:600;color:#9CA3AF">฿${fmt(r.bp)}</span></div>
+        <div class="round-row"><span style="font-size:12px;color:#9CA3AF">Buddy 50%</span><span style="font-size:12px;font-weight:600;color:#F87171">฿${fmt(r.buddyShare)}</span></div>
+      </div>
+      <div class="round-net">
+        <span class="green" style="font-weight:800">NET</span>
+        <span class="green" style="font-weight:800;font-size:18px">฿${fmt(r.net)}</span>
+      </div>
+      <button class="btn-friend" onclick="openFriend(${r.id})">👥 โชว์เพื่อน</button>
+    </div>
+  `).join('');
+}
+
+// Init
+renderHistory();
+</script>
+</body>
+</html>
